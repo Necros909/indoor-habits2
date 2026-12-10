@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1419" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Indoor Habits" />
+  <title>Indoor Habits</title>
+
+  <!-- Inline App Icon (SVG) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2310b981'/%3E%3Cpath d='M156 266l68 68 136-148' fill='none' stroke='%23ffffff' stroke-width='46' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" id="apple-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2310b981'/%3E%3Cpath d='M156 266l68 68 136-148' fill='none' stroke='%23ffffff' stroke-width='46' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" id="app-manifest" />
+
+  <style>
+    :root {
+      --bg: #0f1419;
+      --bg-elevated: #171f27;
+      --bg-card: #1c2630;
+      --bg-card-checked: #152320;
+      --border: #273340;
+      --border-checked: #1f4d3f;
+      --text: #eef3f7;
+      --text-muted: #8b9bb0;
+      --text-dim: #637387;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-strong: #059669;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+      --nav-height: 68px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f6f8;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-checked: #effaf5;
+      --border: #e2e8f0;
+      --border-checked: #a7f3d0;
+      --text: #0f172a;
+      --text-muted: #526277;
+      --text-dim: #8392a5;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.11);
+      --accent-strong: #047857;
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100dvh;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      padding: calc(14px + var(--safe-top)) 16px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-title-wrap h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+    }
+
+    .date-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .date-btn:active { background: var(--bg-card); }
+    .date-btn:disabled { opacity: 0.3; cursor: default; }
+
+    .date-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      padding: 2px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .date-label.is-past {
+      color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .pill-toggle.active {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.05rem;
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+
+    /* Main Content */
+    .app-main {
+      flex: 1;
+      padding: 14px 16px calc(var(--nav-height) + var(--safe-bottom) + 24px);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Progress Summary Card */
+    .summary-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .ring-wrap svg {
+      width: 68px;
+      height: 68px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 6.5;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 6.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s ease;
+    }
+
+    .ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .summary-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .summary-headline {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .summary-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .summary-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .mini-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .mini-badge.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    /* Category Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .filter-chip .chip-count {
+      font-size: 0.74rem;
+      opacity: 0.85;
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Habit Sections & Cards */
+    .section-group {
+      margin-bottom: 18px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .habit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .habit-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+      user-select: none;
+    }
+
+    .habit-card:active {
+      transform: scale(0.985);
+    }
+
+    .habit-card.checked {
+      background: var(--bg-card-checked);
+      border-color: var(--border-checked);
+    }
+
+    .check-box {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all 0.16s ease;
+    }
+
+    .habit-card.checked .check-box {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .check-box svg {
+      width: 15px;
+      height: 15px;
+      stroke: #ffffff;
+      stroke-width: 3;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all 0.16s ease;
+    }
+
+    .habit-card.checked .check-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .habit-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .habit-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .habit-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text);
+      transition: color 0.16s ease;
+    }
+
+    .habit-card.checked .habit-title {
+      color: var(--text-muted);
+      text-decoration: line-through;
+      text-decoration-color: var(--accent);
+    }
+
+    .essential-star {
+      color: var(--amber);
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+
+    .habit-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .habit-card.checked .habit-note {
+      opacity: 0.65;
+    }
+
+    /* Stats View */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.15;
+    }
+
+    .stat-lbl {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .card-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .panel-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .heat-cell {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .heat-cell.lvl-1 { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.35); color: var(--text); }
+    .heat-cell.lvl-2 { background: rgba(16, 185, 129, 0.42); border-color: rgba(16, 185, 129, 0.55); color: var(--text); }
+    .heat-cell.lvl-3 { background: rgba(16, 185, 129, 0.72); border-color: var(--accent); color: #ffffff; }
+    .heat-cell.lvl-4 { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 700; }
+    .heat-cell.is-today { outline: 2px solid var(--amber); outline-offset: 1px; }
+
+    .consistency-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .cons-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .cons-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    .cons-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    .cons-pct {
+      color: var(--text-muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    /* Manage View */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: transparent;
+      color: var(--danger);
+    }
+
+    .btn-full { width: 100%; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .manage-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .manage-item-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .manage-item-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .manage-item-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .manage-controls {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .tiny-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .tiny-btn.starred { color: var(--amber); border-color: var(--amber); background: var(--amber-soft); }
+    .tiny-btn.del { color: var(--danger); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 18px calc(18px + var(--safe-bottom));
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0 14px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--amber);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 560px;
+      height: calc(var(--nav-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-height) + var(--safe-bottom) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="app-title-wrap">
+        <h1 id="header-title">Indoor Habits</h1>
+        <div class="date-nav" id="date-nav">
+          <button class="date-btn" id="prev-day" aria-label="Previous day">&#8249;</button>
+          <span class="date-label" id="date-label" title="Tap to jump to today">Today</span>
+          <button class="date-btn" id="next-day" aria-label="Next day">&#8250;</button>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="pill-toggle" id="bare-min-btn" title="Show only essential habits">
+          <span>&#9733;</span> Bare Min
+        </button>
+        <button class="icon-btn" id="theme-btn" aria-label="Toggle theme" title="Switch light/dark theme">
+          &#9728;
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="app-main">
+    <!-- TODAY VIEW -->
+    <section class="view active" id="view-today">
+      <div class="summary-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 72 72">
+            <circle class="ring-bg" cx="36" cy="36" r="30"></circle>
+            <circle class="ring-fg" id="progress-ring" cx="36" cy="36" r="30"
+                    stroke-dasharray="188.5" stroke-dashoffset="188.5"></circle>
+          </svg>
+          <div class="ring-text" id="ring-pct">0%</div>
+        </div>
+        <div class="summary-info">
+          <div class="summary-headline" id="summary-headline">0 of 15 completed</div>
+          <div class="summary-sub" id="summary-sub">Tap any habit below as you hit it.</div>
+          <div class="summary-badges">
+            <span class="mini-badge" id="streak-badge">0-day streak</span>
+            <span class="mini-badge amber" id="essentials-badge">0/8 essentials</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="filter-bar"></div>
+      <div id="habits-container"></div>
+    </section>
+
+    <!-- STATS VIEW -->
+    <section class="view" id="view-stats">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="stat-streak">0</div>
+          <div class="stat-lbl">Current Streak</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-best">0</div>
+          <div class="stat-lbl">Best Streak</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-7d">0%</div>
+          <div class="stat-lbl">7-Day Avg</div>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <div class="panel-title">Last 28 Days</div>
+        <div class="panel-sub">Tap any day to view or edit its checklist. Streaks count days with all essentials or &ge;60% done.</div>
+        <div class="heatmap-grid" id="heatmap-grid"></div>
+      </div>
+
+      <div class="card-panel">
+        <div class="panel-title">7-Day Consistency by Habit</div>
+        <div class="panel-sub">Spot which anchors are automatic and which need less friction.</div>
+        <div class="consistency-list" id="consistency-list"></div>
+      </div>
+    </section>
+
+    <!-- MANAGE VIEW -->
+    <section class="view" id="view-manage">
+      <div class="card-panel">
+        <div class="panel-title">Customize Your Habits</div>
+        <div class="panel-sub">Star (&#9733;) habits to include them in Bare Minimum mode. Changes save immediately on your device.</div>
+        <button class="btn btn-primary btn-full" id="add-habit-btn">+ Add New Habit</button>
+      </div>
+
+      <div id="manage-list"></div>
+
+      <div class="card-panel" style="margin-top: 16px;">
+        <div class="panel-title">Backup &amp; Restore</div>
+        <div class="panel-sub">Export a JSON copy of your habits and history before switching phones or clearing browser data.</div>
+        <div class="btn-row">
+          <button class="btn" id="export-btn">Export JSON</button>
+          <button class="btn" id="import-btn">Import JSON</button>
+        </div>
+        <input type="file" id="import-file" accept=".json,application/json" style="display:none" />
+      </div>
+
+      <div class="card-panel">
+        <div class="panel-title">Reset Options</div>
+        <div class="panel-sub">Restore the original 15 indoor habits without erasing your past streak history, or wipe all local data.</div>
+        <div class="btn-row">
+          <button class="btn" id="reset-habits-btn">Default Habits</button>
+          <button class="btn btn-danger" id="wipe-data-btn">Clear All Data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add/Edit Habit Modal -->
+  <div class="modal-backdrop" id="habit-modal">
+    <div class="modal-sheet">
+      <div class="modal-title" id="modal-title">Add Habit</div>
+      <div class="form-group">
+        <label class="form-label" for="input-label">Habit Name</label>
+        <input class="form-input" id="input-label" type="text" placeholder="e.g., 5-minute shock ventilation" maxlength="100" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="input-note">Short Note / Cue (optional)</label>
+        <input class="form-input" id="input-note" type="text" placeholder="e.g., Open windows wide to clear overnight CO2" maxlength="140" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="input-cat">Time Block</label>
+        <select class="form-select" id="input-cat">
+          <option value="Morning">Morning</option>
+          <option value="Workday">Workday</option>
+          <option value="Evening">Evening</option>
+        </select>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="input-essential" />
+        <span>Mark as Essential (&#9733; included in Bare Minimum mode)</span>
+      </label>
+      <div class="btn-row">
+        <button class="btn" id="modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="modal-save">Save Habit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="today">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Today</span>
+    </button>
+    <button class="nav-btn" data-view="stats">
+      <svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+      <span>Stats</span>
+    </button>
+    <button class="nav-btn" data-view="manage">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Manage</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'indoor_habits_app_v1';
+      const CATEGORIES = ['Morning', 'Workday', 'Evening'];
+
+      const DEFAULT_HABITS = [
+        { id: 'h1',  category: 'Morning', essential: true,  label: 'Wake within your 30-minute window and drink water', note: 'Start hydration immediately before coffee' },
+        { id: 'h2',  category: 'Morning', essential: true,  label: '5-minute shock ventilation', note: 'Open windows wide to clear overnight CO\u2082 buildup' },
+        { id: 'h3',  category: 'Morning', essential: true,  label: '20 minutes of morning window light', note: 'Sit within 1 m of a bright window or use a 10,000-lux lamp' },
+        { id: 'h4',  category: 'Morning', essential: false, label: 'Set up desk hydration', note: 'Place a 500\u2013750 ml water bottle or carafe within arm\u2019s reach' },
+
+        { id: 'h5',  category: 'Workday', essential: false, label: 'Hourly 2-minute movement snacks', note: '15 squats, countertop push-ups, or calf raises every 60\u201390 minutes' },
+        { id: 'h6',  category: 'Workday', essential: true,  label: '10 minutes of post-lunch indoor pacing', note: 'Walk around, tidy up, or take a call on your feet right after eating' },
+        { id: 'h7',  category: 'Workday', essential: true,  label: 'Hit the 14:00 caffeine cutoff', note: 'Switch to water or herbal tea to protect deep sleep' },
+        { id: 'h8',  category: 'Workday', essential: true,  label: 'Strict work-zone shutdown', note: 'Write tomorrow\u2019s top 3 priorities, then close and stow your laptop' },
+        { id: 'h9',  category: 'Workday', essential: false, label: '10-minute silent decompression buffer', note: 'No podcasts, music, or feeds right after finishing work' },
+
+        { id: 'h10', category: 'Evening', essential: false, label: '5-minute desk-undo mobility', note: 'Thoracic twists, hip-flexor stretches, and wall slides (or 25-min quiet strength 2\u00d7/wk)' },
+        { id: 'h11', category: 'Evening', essential: false, label: 'Screen-free dinner and 10-minute post-meal tidy', note: 'Eat at the table with phones out of reach, then stay lightly active' },
+        { id: 'h12', category: 'Evening', essential: true,  label: '10-minute closing kitchen reset', note: 'Clear the sink, wipe counters, and return stray items to their spots' },
+        { id: 'h13', category: 'Evening', essential: false, label: 'Warm-light shift at 21:00', note: 'Switch off bright overhead lights; use warm lamps (2,700 K or lower)' },
+        { id: 'h14', category: 'Evening', essential: false, label: 'Pre-bed ventilation and cool bedroom', note: '5-minute window swap and target 16\u201319 \u00b0C for sleep' },
+        { id: 'h15', category: 'Evening', essential: true,  label: '30-minute analog wind-down and phone parking', note: 'Read, stretch, or drink herbal tea; charge your phone in another room' }
+      ];
+
+      // Helpers for local YYYY-MM-DD dates (never UTC-shifted)
+      function toDateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function fromDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function shiftDateKey(key, deltaDays) {
+        const dt = fromDateKey(key);
+        dt.setDate(dt.getDate() + deltaDays);
+        return toDateKey(dt);
+      }
+
+      function todayKey() {
+        return toDateKey(new Date());
+      }
+
+      function formatDateHeading(key) {
+        const today = todayKey();
+        if (key === today) return 'Today \u00b7 ' + fromDateKey(key).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+        if (key === shiftDateKey(today, -1)) return 'Yesterday \u00b7 ' + fromDateKey(key).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+        return fromDateKey(key).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.habits) && typeof parsed.logs === 'object') {
+              return {
+                habits: parsed.habits,
+                logs: parsed.logs || {},
+                theme: parsed.theme === 'light' ? 'light' : 'dark',
+                bareMin: Boolean(parsed.bareMin)
+              };
+            }
+          }
+        } catch (e) {}
+        return {
+          habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
+          logs: {},
+          theme: 'dark',
+          bareMin: false
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('Storage full or blocked');
+        }
+      }
+
+      let state = loadState();
+      let currentView = 'today';
+      let activeCategory = 'All';
+      let selectedDate = todayKey();
+      let lastKnownToday = todayKey();
+      let editingHabitId = null;
+
+      // DOM refs
+      const els = {
+        html: document.documentElement,
+        metaTheme: document.getElementById('meta-theme-color'),
+        headerTitle: document.getElementById('header-title'),
+        dateNav: document.getElementById('date-nav'),
+        dateLabel: document.getElementById('date-label'),
+        prevDay: document.getElementById('prev-day'),
+        nextDay: document.getElementById('next-day'),
+        bareMinBtn: document.getElementById('bare-min-btn'),
+        themeBtn: document.getElementById('theme-btn'),
+        progressRing: document.getElementById('progress-ring'),
+        ringPct: document.getElementById('ring-pct'),
+        summaryHeadline: document.getElementById('summary-headline'),
+        summarySub: document.getElementById('summary-sub'),
+        streakBadge: document.getElementById('streak-badge'),
+        essentialsBadge: document.getElementById('essentials-badge'),
+        filterBar: document.getElementById('filter-bar'),
+        habitsContainer: document.getElementById('habits-container'),
+        statStreak: document.getElementById('stat-streak'),
+        statBest: document.getElementById('stat-best'),
+        stat7d: document.getElementById('stat-7d'),
+        heatmapGrid: document.getElementById('heatmap-grid'),
+        consistencyList: document.getElementById('consistency-list'),
+        manageList: document.getElementById('manage-list'),
+        addHabitBtn: document.getElementById('add-habit-btn'),
+        exportBtn: document.getElementById('export-btn'),
+        importBtn: document.getElementById('import-btn'),
+        importFile: document.getElementById('import-file'),
+        resetHabitsBtn: document.getElementById('reset-habits-btn'),
+        wipeDataBtn: document.getElementById('wipe-data-btn'),
+        modal: document.getElementById('habit-modal'),
+        modalTitle: document.getElementById('modal-title'),
+        inputLabel: document.getElementById('input-label'),
+        inputNote: document.getElementById('input-note'),
+        inputCat: document.getElementById('input-cat'),
+        inputEssential: document.getElementById('input-essential'),
+        modalCancel: document.getElementById('modal-cancel'),
+        modalSave: document.getElementById('modal-save'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getDayLog(dateKey) {
+        return state.logs[dateKey] || {};
+      }
+
+      function isDaySuccessful(dateKey) {
+        const log = getDayLog(dateKey);
+        const total = state.habits.length;
+        if (!total) return false;
+        let done = 0;
+        const essentials = state.habits.filter(h => h.essential);
+        let essDone = 0;
+        for (const h of state.habits) {
+          if (log[h.id]) {
+            done++;
+            if (h.essential) essDone++;
+          }
+        }
+        const allEssDone = essentials.length > 0 && essDone === essentials.length;
+        return allEssDone || (done / total) >= 0.6;
+      }
+
+      function calculateStreaks() {
+        const tKey = todayKey();
+        // Current streak: count backwards from today (if today isn't done yet, start checking from yesterday)
+        let current = 0;
+        let cursor = isDaySuccessful(tKey) ? tKey : shiftDateKey(tKey, -1);
+        for (let i = 0; i < 3650; i++) {
+          if (isDaySuccessful(cursor)) {
+            current++;
+            cursor = shiftDateKey(cursor, -1);
+          } else {
+            break;
+          }
+        }
+
+        // Best streak across all logged dates
+        const keys = Object.keys(state.logs).sort();
+        let best = current;
+        if (keys.length > 0) {
+          let run = 0;
+          let prev = null;
+          for (const k of keys) {
+            if (isDaySuccessful(k)) {
+              if (prev && shiftDateKey(prev, 1) === k) {
+                run++;
+              } else {
+                run = 1;
+              }
+              if (run > best) best = run;
+              prev = k;
+            } else {
+              run = 0;
+              prev = k;
+            }
+          }
+        }
+        return { current, best };
+      }
+
+      function applyTheme() {
+        els.html.setAttribute('data-theme', state.theme);
+        els.metaTheme.setAttribute('content', state.theme === 'dark' ? '#0f1419' : '#f4f6f8');
+        els.themeBtn.innerHTML = state.theme === 'dark' ? '&#9728;' : '&#9790;';
+      }
+
+      function renderHeader() {
+        const titles = { today: 'Indoor Habits', stats: 'Progress & Streaks', manage: 'Manage Habits' };
+        els.headerTitle.textContent = titles[currentView];
+        els.dateNav.style.display = currentView === 'today' ? 'flex' : 'none';
+        els.bareMinBtn.style.display = currentView === 'today' ? 'inline-flex' : 'none';
+
+        els.bareMinBtn.classList.toggle('active', state.bareMin);
+        els.dateLabel.textContent = formatDateHeading(selectedDate);
+        const isToday = selectedDate === todayKey();
+        els.dateLabel.classList.toggle('is-past', !isToday);
+        els.nextDay.disabled = isToday;
+      }
+
+      function renderToday() {
+        const log = getDayLog(selectedDate);
+        const visiblePool = state.bareMin ? state.habits.filter(h => h.essential) : state.habits;
+        const doneCount = visiblePool.filter(h => log[h.id]).length;
+        const totalCount = visiblePool.length;
+        const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+
+        // Ring
+        const circumference = 2 * Math.PI * 30;
+        els.progressRing.style.strokeDasharray = circumference.toFixed(1);
+        els.progressRing.style.strokeDashoffset = (circumference * (1 - pct / 100)).toFixed(1);
+        els.ringPct.textContent = pct + '%';
+
+        // Summary copy
+        els.summaryHeadline.textContent = `${doneCount} of ${totalCount} ${state.bareMin ? 'essentials' : 'habits'} done`;
+        if (totalCount > 0 && doneCount === totalCount) {
+          els.summarySub.textContent = state.bareMin ? 'Bare-minimum floor locked in.' : 'Full sweep completed. Solid day.';
+        } else if (state.bareMin) {
+          els.summarySub.textContent = 'Bare Minimum mode active — essentials only.';
+        } else {
+          els.summarySub.textContent = 'Protect your starred (\u2605) essentials first on busy days.';
+        }
+
+        const { current } = calculateStreaks();
+        els.streakBadge.textContent = `${current}-day streak`;
+
+        const allEss = state.habits.filter(h => h.essential);
+        const essDone = allEss.filter(h => log[h.id]).length;
+        els.essentialsBadge.textContent = `${essDone}/${allEss.length} essentials`;
+
+        // Filter bar
+        const filters = ['All', ...CATEGORIES];
+        els.filterBar.innerHTML = filters.map(cat => {
+          const items = visiblePool.filter(h => cat === 'All' || h.category === cat);
+          const done = items.filter(h => log[h.id]).length;
+          return `<button class="filter-chip ${activeCategory === cat ? 'active' : ''}" data-cat="${cat}">
+            <span>${cat}</span>
+            <span class="chip-count">${done}/${items.length}</span>
+          </button>`;
+        }).join('');
+
+        // Habit groups
+        const catsToRender = activeCategory === 'All' ? CATEGORIES : [activeCategory];
+        let html = '';
+        let renderedAny = false;
+
+        for (const cat of catsToRender) {
+          const items = visiblePool.filter(h => h.category === cat);
+          if (!items.length) continue;
+          renderedAny = true;
+          const catDone = items.filter(h => log[h.id]).length;
+          html += `<div class="section-group">
+            <div class="section-header">
+              <span>${cat}</span>
+              <span>${catDone} / ${items.length}</span>
+            </div>
+            <div class="habit-list">
+              ${items.map(h => {
+                const isChecked = Boolean(log[h.id]);
+                return `<div class="habit-card ${isChecked ? 'checked' : ''}" data-id="${h.id}" role="checkbox" aria-checked="${isChecked}">
+                  <div class="check-box">
+                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </div>
+                  <div class="habit-body">
+                    <div class="habit-title-row">
+                      <span class="habit-title">${escapeHtml(h.label)}</span>
+                      ${h.essential ? '<span class="essential-star" title="Essential habit">&#9733;</span>' : ''}
+                    </div>
+                    ${h.note ? `<div class="habit-note">${escapeHtml(h.note)}</div>` : ''}
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+        }
+
+        if (!renderedAny) {
+          html = `<div class="empty-state">No habits match this filter.<br/>Switch filters or add one in the Manage tab.</div>`;
+        }
+
+        els.habitsContainer.innerHTML = html;
+      }
+
+      function renderStats() {
+        const { current, best } = calculateStreaks();
+        els.statStreak.textContent = current;
+        els.statBest.textContent = best;
+
+        const tKey = todayKey();
+        let sum7 = 0;
+        const total = state.habits.length || 1;
+        for (let i = 0; i < 7; i++) {
+          const k = shiftDateKey(tKey, -i);
+          const log = getDayLog(k);
+          const done = state.habits.filter(h => log[h.id]).length;
+          sum7 += done / total;
+        }
+        els.stat7d.textContent = Math.round((sum7 / 7) * 100) + '%';
+
+        // 28-day heatmap (oldest to today)
+        let heatHtml = '';
+        for (let i = 27; i >= 0; i--) {
+          const k = shiftDateKey(tKey, -i);
+          const dt = fromDateKey(k);
+          const log = getDayLog(k);
+          const done = state.habits.filter(h => log[h.id]).length;
+          const ratio = state.habits.length ? done / state.habits.length : 0;
+          let lvl = '';
+          if (ratio >= 0.9) lvl = 'lvl-4';
+          else if (ratio >= 0.6) lvl = 'lvl-3';
+          else if (ratio >= 0.3) lvl = 'lvl-2';
+          else if (ratio > 0) lvl = 'lvl-1';
+
+          heatHtml += `<div class="heat-cell ${lvl} ${i === 0 ? 'is-today' : ''}" data-jump="${k}" title="${k}: ${done}/${state.habits.length}">
+            <span>${dt.getDate()}</span>
+          </div>`;
+        }
+        els.heatmapGrid.innerHTML = heatHtml;
+
+        // Per-habit 7-day consistency
+        const rows = state.habits.map(h => {
+          let hits = 0;
+          for (let i = 0; i < 7; i++) {
+            const log = getDayLog(shiftDateKey(tKey, -i));
+            if (log[h.id]) hits++;
+          }
+          const pct = Math.round((hits / 7) * 100);
+          return { h, hits, pct };
+        }).sort((a, b) => b.pct - a.pct);
+
+        els.consistencyList.innerHTML = rows.map(r => `
+          <div class="cons-row">
+            <div class="cons-top">
+              <span class="cons-name">${r.h.essential ? '\u2605 ' : ''}${escapeHtml(r.h.label)}</span>
+              <span class="cons-pct">${r.hits}/7 (${r.pct}%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${r.pct}%"></div></div>
+          </div>
+        `).join('') || '<div class="empty-state">No habits to measure yet.</div>';
+      }
+
+      function renderManage() {
+        let html = '';
+        for (const cat of CATEGORIES) {
+          const items = state.habits.filter(h => h.category === cat);
+          if (!items.length) continue;
+          html += `<div class="section-header" style="margin-top:10px;"><span>${cat}</span><span>${items.length}</span></div>`;
+          items.forEach((h, idx) => {
+            html += `<div class="manage-item" data-id="${h.id}">
+              <div class="manage-item-text">
+                <div class="manage-item-title">${escapeHtml(h.label)}</div>
+                <div class="manage-item-meta">${h.note ? escapeHtml(h.note) : 'No note'}</div>
+              </div>
+              <div class="manage-controls">
+                <button class="tiny-btn ${h.essential ? 'starred' : ''}" data-action="star" title="Toggle Essential">&#9733;</button>
+                <button class="tiny-btn" data-action="up" ${idx === 0 ? 'disabled style="opacity:.35"' : ''} title="Move up">&#8593;</button>
+                <button class="tiny-btn" data-action="down" ${idx === items.length - 1 ? 'disabled style="opacity:.35"' : ''} title="Move down">&#8595;</button>
+                <button class="tiny-btn" data-action="edit" title="Edit">&#9998;</button>
+                <button class="tiny-btn del" data-action="delete" title="Delete">&#10005;</button>
+              </div>
+            </div>`;
+          });
+        }
+        els.manageList.innerHTML = html || '<div class="empty-state">No habits yet. Tap "+ Add New Habit" above.</div>';
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderHeader();
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById('view-' + currentView).classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.view === currentView);
+        });
+        if (currentView === 'today') renderToday();
+        if (currentView === 'stats') renderStats();
+        if (currentView === 'manage') renderManage();
+      }
+
+      // Auto-advance at midnight if user was on "Today"
+      function checkMidnightRollover() {
+        const nowKey = todayKey();
+        if (nowKey !== lastKnownToday) {
+          if (selectedDate === lastKnownToday) {
+            selectedDate = nowKey;
+          }
+          lastKnownToday = nowKey;
+          renderAll();
+        }
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkMidnightRollover();
+      });
+      setInterval(checkMidnightRollover, 60000);
+
+      // Events: Navigation
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentView = btn.dataset.view;
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        });
+      });
+
+      // Events: Header controls
+      els.prevDay.addEventListener('click', () => {
+        selectedDate = shiftDateKey(selectedDate, -1);
+        renderAll();
+      });
+
+      els.nextDay.addEventListener('click', () => {
+        if (selectedDate < todayKey()) {
+          selectedDate = shiftDateKey(selectedDate, 1);
+          renderAll();
+        }
+      });
+
+      els.dateLabel.addEventListener('click', () => {
+        if (selectedDate !== todayKey()) {
+          selectedDate = todayKey();
+          showToast('Jumped to today');
+          renderAll();
+        }
+      });
+
+      els.bareMinBtn.addEventListener('click', () => {
+        state.bareMin = !state.bareMin;
+        saveState();
+        renderAll();
+      });
+
+      els.themeBtn.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      // Events: Filter bar
+      els.filterBar.addEventListener('click', (e) => {
+        const chip = e.target.closest('.filter-chip');
+        if (!chip) return;
+        activeCategory = chip.dataset.cat;
+        renderToday();
+      });
+
+      // Events: Toggle habit completion
+      els.habitsContainer.addEventListener('click', (e) => {
+        const card = e.target.closest('.habit-card');
+        if (!card) return;
+        const id = card.dataset.id;
+        if (!state.logs[selectedDate]) state.logs[selectedDate] = {};
+        const nextVal = !state.logs[selectedDate][id];
+        if (nextVal) {
+          state.logs[selectedDate][id] = true;
+          if (navigator.vibrate) navigator.vibrate(12);
+        } else {
+          delete state.logs[selectedDate][id];
+        }
+        saveState();
+        renderToday();
+      });
+
+      // Events: Heatmap jump to date
+      els.heatmapGrid.addEventListener('click', (e) => {
+        const cell = e.target.closest('.heat-cell');
+        if (!cell) return;
+        selectedDate = cell.dataset.jump;
+        currentView = 'today';
+        renderAll();
+        showToast('Viewing ' + selectedDate);
+      });
+
+      // Modal helpers
+      function openModal(habit = null) {
+        editingHabitId = habit ? habit.id : null;
+        els.modalTitle.textContent = habit ? 'Edit Habit' : 'Add Habit';
+        els.inputLabel.value = habit ? habit.label : '';
+        els.inputNote.value = habit ? (habit.note || '') : '';
+        els.inputCat.value = habit ? habit.category : 'Morning';
+        els.inputEssential.checked = habit ? Boolean(habit.essential) : false;
+        els.modal.classList.add('open');
+        setTimeout(() => els.inputLabel.focus(), 60);
+      }
+
+      function closeModal() {
+        els.modal.classList.remove('open');
+        editingHabitId = null;
+      }
+
+      els.addHabitBtn.addEventListener('click', () => openModal(null));
+      els.modalCancel.addEventListener('click', closeModal);
+      els.modal.addEventListener('click', (e) => {
+        if (e.target === els.modal) closeModal();
+      });
+
+      els.modalSave.addEventListener('click', () => {
+        const label = els.inputLabel.value.trim();
+        if (!label) {
+          showToast('Please enter a habit name');
+          return;
+        }
+        const note = els.inputNote.value.trim();
+        const category = els.inputCat.value;
+        const essential = els.inputEssential.checked;
+
+        if (editingHabitId) {
+          const target = state.habits.find(h => h.id === editingHabitId);
+          if (target) {
+            target.label = label;
+            target.note = note;
+            target.category = category;
+            target.essential = essential;
+          }
+          showToast('Habit updated');
+        } else {
+          state.habits.push({
+            id: 'h_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+            category,
+            essential,
+            label,
+            note
+          });
+          showToast('Habit added');
+        }
+        saveState();
+        closeModal();
+        renderAll();
+      });
+
+      // Events: Manage item controls
+      els.manageList.addEventListener('click', (e) => {
+        const btn = e.target.closest('.tiny-btn');
+        if (!btn) return;
+        const row = btn.closest('.manage-item');
+        const id = row.dataset.id;
+        const action = btn.dataset.action;
+        const idx = state.habits.findIndex(h => h.id === id);
+        if (idx === -1) return;
+        const habit = state.habits[idx];
+
+        if (action === 'star') {
+          habit.essential = !habit.essential;
+          saveState();
+          renderManage();
+        } else if (action === 'edit') {
+          openModal(habit);
+        } else if (action === 'delete') {
+          if (confirm(`Delete "${habit.label}"?`)) {
+            state.habits.splice(idx, 1);
+            saveState();
+            renderManage();
+            showToast('Habit deleted');
+          }
+        } else if (action === 'up' || action === 'down') {
+          // Swap with nearest neighbor in the same category
+          const step = action === 'up' ? -1 : 1;
+          for (let j = idx + step; j >= 0 && j < state.habits.length; j += step) {
+            if (state.habits[j].category === habit.category) {
+              const tmp = state.habits[j];
+              state.habits[j] = habit;
+              state.habits[idx] = tmp;
+              saveState();
+              renderManage();
+              break;
+            }
+          }
+        }
+      });
+
+      // Export / Import JSON
+      els.exportBtn.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `indoor-habits-backup-${todayKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup exported');
+      });
+
+      els.importBtn.addEventListener('click', () => els.importFile.click());
+      els.importFile.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!Array.isArray(parsed.habits) || typeof parsed.logs !== 'object') {
+              throw new Error('Invalid format');
+            }
+            state = {
+              habits: parsed.habits,
+              logs: parsed.logs,
+              theme: parsed.theme === 'light' ? 'light' : 'dark',
+              bareMin: Boolean(parsed.bareMin)
+            };
+            saveState();
+            renderAll();
+            showToast('Backup restored');
+          } catch (err) {
+            showToast('Invalid backup file');
+          }
+          els.importFile.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Reset buttons
+      els.resetHabitsBtn.addEventListener('click', () => {
+        if (confirm('Restore the 15 default indoor habits? Your past streak history will stay intact.')) {
+          state.habits = JSON.parse(JSON.stringify(DEFAULT_HABITS));
+          saveState();
+          renderAll();
+          showToast('Default habits restored');
+        }
+      });
+
+      els.wipeDataBtn.addEventListener('click', () => {
+        if (confirm('Erase ALL habits and history from this device? This cannot be undone.')) {
+          localStorage.removeItem(STORAGE_KEY);
+          state = loadState();
+          selectedDate = todayKey();
+          renderAll();
+          showToast('All local data cleared');
+        }
+      });
+
+      // Generate PNG icon + valid runtime manifest for full-screen home screen installation
+      try {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#10b981';
+        if (ctx.roundRect) {
+          ctx.beginPath();
+          ctx.roundRect(0, 0, 512, 512, 112);
+          ctx.fill();
+        } else {
+          ctx.fillRect(0, 0, 512, 512);
+        }
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 46;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(156, 266);
+        ctx.lineTo(224, 334);
+        ctx.lineTo(360, 186);
+        ctx.stroke();
+        const pngDataUrl = c.toDataURL('image/png');
+        document.getElementById('apple-icon').href = pngDataUrl;
+
+        const manifestObj = {
+          name: 'Indoor Habits',
+          short_name: 'Habits',
+          start_url: window.location.href.split('#')[0],
+          display: 'standalone',
+          background_color: '#0f1419',
+          theme_color: '#0f1419',
+          icons: [
+            { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        document.getElementById('app-manifest').href = URL.createObjectURL(manifestBlob);
+      } catch (e) {}
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
